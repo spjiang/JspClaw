@@ -1,0 +1,106 @@
+---
+alwaysApply: false
+description: 测试规范（pytest + Vitest）
+globs: ["backend/tests/**/*.py", "frontend/tests/**/*.{ts,tsx}"]
+---
+
+# 测试规范
+
+## Python 后端（pytest）
+
+### 目录结构
+```
+backend/tests/
+├── unit/           # 单元测试（纯函数、节点逻辑）
+├── integration/    # 集成测试（API 路由、数据库）
+└── conftest.py     # 公共 fixture
+```
+
+### 命名规范
+- 测试文件：`test_<被测模块名>.py`
+- 测试函数：`test_<场景描述>()`，使用下划线分隔
+
+```python
+# test_user_service.py
+async def test_get_user_returns_404_when_not_found():
+    ...
+
+async def test_create_user_saves_to_database():
+    ...
+```
+
+### Fixture 规范
+- 公共 fixture 放在 `conftest.py`
+- 数据库 fixture 使用事务回滚，保证测试隔离
+
+```python
+# conftest.py
+import pytest
+from httpx import AsyncClient
+from app.main import app
+
+@pytest.fixture
+async def client():
+    async with AsyncClient(app=app, base_url="http://test") as ac:
+        yield ac
+```
+
+### LangGraph 节点测试
+
+```python
+async def test_process_query_node_returns_message():
+    state = AgentState(messages=[HumanMessage("你好")], current_step="", error=None)
+    result = await process_query_node(state)
+    assert "messages" in result
+    assert len(result["messages"]) > 0
+```
+
+### 覆盖率要求
+- 核心业务逻辑（`core/`、`langgraph/`）覆盖率 ≥ 80%
+- API 路由覆盖率 ≥ 70%
+
+---
+
+## TypeScript 前端（Vitest + Testing Library）
+
+### 目录结构
+```
+frontend/tests/
+├── unit/           # 工具函数、hooks 单元测试
+├── components/     # 组件渲染测试
+└── setup.ts        # 测试环境初始化
+```
+
+### 命名规范
+- 测试文件与被测文件同名，后缀改为 `.test.ts(x)`
+- 使用 `describe` 分组，`it` 描述单个场景
+
+```ts
+describe('ChatPanel', () => {
+  it('should render input box', () => {
+    render(<ChatPanel sessionId="1" onMessage={() => {}} />)
+    expect(screen.getByRole('textbox')).toBeInTheDocument()
+  })
+
+  it('should call onMessage when submit', async () => {
+    const onMessage = vi.fn()
+    render(<ChatPanel sessionId="1" onMessage={onMessage} />)
+    await userEvent.type(screen.getByRole('textbox'), 'hello')
+    await userEvent.keyboard('{Enter}')
+    expect(onMessage).toHaveBeenCalledWith('hello')
+  })
+})
+```
+
+### Mock 规范
+- 使用 `vi.mock()` mock 外部模块
+- API 请求统一使用 `msw`（Mock Service Worker）拦截
+
+```ts
+import { http, HttpResponse } from 'msw'
+import { server } from '../setup'
+
+server.use(
+  http.get('/api/messages', () => HttpResponse.json({ messages: [] }))
+)
+```

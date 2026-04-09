@@ -1,0 +1,36 @@
+---
+alwaysApply: true
+description: 项目命名规范（文件、变量、函数、类）
+globs: ["backend/**/*.py", "frontend/**/*.{js,jsx,ts,tsx}"]
+---
+
+# 命名规范
+
+## Python 后端
+
+| 对象 | 风格 | 示例 |
+|------|------|------|
+| 文件 / 模块 | `snake_case` | `user_service.py` |
+| 类 | `PascalCase` | `UserService` |
+| 函数 / 方法 | `snake_case` | `get_user_by_id()` |
+| 变量 | `snake_case` | `user_list` |
+| 常量 | `UPPER_SNAKE_CASE` | `MAX_RETRY_COUNT` |
+| 私有成员 | 前缀 `_` | `_internal_state` |
+| LangGraph 节点函数 | `snake_case` + `_node` 后缀 | `process_query_node` |
+| LangGraph State 类 | `PascalCase` + `State` 后缀 | `AgentState` |
+
+## TypeScript / React 前端
+
+| 对象 | 风格 | 示例 |
+|------|------|------|
+| 文件（组件） | `PascalCase` | `ChatPanel.tsx` |
+| 文件（工具/hook） | `camelCase` | `useAgentStream.ts` |
+| 组件 | `PascalCase` | `ChatPanel` |
+| 函数 / 变量 | `camelCase` | `sendMessage` |
+| 常量 | `UPPER_SNAKE_CASE` | `API_BASE_URL` |
+| 类型 / 接口 | `PascalCase` + `Type`/`Props` | `MessageProps` |
+| CSS 类名 | `kebab-case` | `chat-panel` |
+
+## 目录命名
+
+- 全部使用 `kebab-case`，例如：`langgraph/`、`api/`、`core/`
